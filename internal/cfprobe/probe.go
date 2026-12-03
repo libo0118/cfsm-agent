@@ -29,6 +29,11 @@ var (
 	dnsCacheMu sync.RWMutex
 	dnsCache   = map[string]dnsCacheEntry{}
 	lookupIP   = func(ctx context.Context, host string) ([]net.IPAddr, error) {
+		if ip, handled, err := probeResolveHost(ctx, host); handled && err == nil && ip != "" {
+			if parsed := net.ParseIP(ip); parsed != nil {
+				return []net.IPAddr{{IP: parsed}}, nil
+			}
+		}
 		resolver := net.Resolver{}
 		return resolver.LookupIPAddr(ctx, host)
 	}
@@ -90,9 +95,11 @@ func resolveFirstIP(ctx context.Context, host string) (string, error) {
 	for _, addr := range addrs {
 		if addr.IP != nil {
 			ip := addr.IP.String()
-			dnsCacheMu.Lock()
-			dnsCache[key] = dnsCacheEntry{ip: ip, expiresAt: now.Add(dnsCacheTTL)}
-			dnsCacheMu.Unlock()
+			if !isFakeIPString(ip) {
+				dnsCacheMu.Lock()
+				dnsCache[key] = dnsCacheEntry{ip: ip, expiresAt: now.Add(dnsCacheTTL)}
+				dnsCacheMu.Unlock()
+			}
 			return ip, nil
 		}
 	}
@@ -112,7 +119,10 @@ func tcpPing(target string, defaultPort int, timeout time.Duration) (int, error)
 	}
 	addr := net.JoinHostPort(ip, strconv.Itoa(port))
 	start := time.Now()
-	conn, err := net.DialTimeout("tcp", addr, timeout)
+	conn, handled, err := probeDialTCP(ctx, ip, port, timeout)
+	if !handled {
+		conn, err = net.DialTimeout("tcp", addr, timeout)
+	}
 	if err != nil {
 		return -1, err
 	}
@@ -137,6 +147,10 @@ func icmpPing(target string, timeout time.Duration) (int, error) {
 	defer cancel()
 	if err != nil {
 		return -1, err
+	}
+
+	if ms, handled, err := probeICMP(ip, timeout); handled {
+		return ms, err
 	}
 
 	pinger, err := ping.NewPinger(ip)
