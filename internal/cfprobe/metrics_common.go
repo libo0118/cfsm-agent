@@ -258,7 +258,7 @@ func parseNvidiaFloat(raw string) any {
 }
 
 func metricsToMap(m Metrics) map[string]any {
-	return map[string]any{
+	out := map[string]any{
 		"cpu":            m.CPU,
 		"ram_total":      m.RAMTotal,
 		"ram_used":       m.RAMUsed,
@@ -303,6 +303,10 @@ func metricsToMap(m Metrics) map[string]any {
 		"loss_node_3":    m.LossNode3,
 		"loss_node_4":    m.LossNode4,
 	}
+	if m.SensorsInfo != nil {
+		out["sensors_info"] = m.SensorsInfo
+	}
+	return out
 }
 
 func diskIOStatsFromCounters(prev, current DiskIOCounters, elapsedSeconds float64) DiskIOStats {
@@ -368,7 +372,7 @@ func clampMetric(v, minValue, maxValue float64) float64 {
 }
 
 func sampleMetricsToMap(m Metrics) map[string]any {
-	return map[string]any{
+	out := map[string]any{
 		"cpu":           m.CPU,
 		"ram_total":     m.RAMTotal,
 		"ram_used":      m.RAMUsed,
@@ -377,6 +381,10 @@ func sampleMetricsToMap(m Metrics) map[string]any {
 		"net_in_speed":  m.NetInSpeed,
 		"net_out_speed": m.NetOutSpeed,
 	}
+	if m.SensorsInfo != nil {
+		out["sensors_info"] = m.SensorsInfo
+	}
+	return out
 }
 
 func fallbackArch() string {

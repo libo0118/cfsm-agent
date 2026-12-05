@@ -784,14 +784,13 @@ func (a *Agent) appendSample(now time.Time, m Metrics) {
 }
 
 func (a *Agent) refreshRealtimeBasicStats() {
-	mem, ok := readMemoryStats()
-	if !ok {
-		return
+	if mem, ok := readMemoryStats(); ok {
+		a.basic.MemTotalMB = mem.MemTotalMB
+		a.basic.MemUsedMB = mem.MemUsedMB
+		a.basic.SwapTotalMB = mem.SwapTotalMB
+		a.basic.SwapUsedMB = mem.SwapUsedMB
 	}
-	a.basic.MemTotalMB = mem.MemTotalMB
-	a.basic.MemUsedMB = mem.MemUsedMB
-	a.basic.SwapTotalMB = mem.SwapTotalMB
-	a.basic.SwapUsedMB = mem.SwapUsedMB
+	a.basic.SensorsInfo = readSensorsInfo()
 }
 
 func (a *Agent) sampleDiskIO(now time.Time) DiskIOStats {
@@ -836,6 +835,7 @@ func (a *Agent) buildMetrics(cfg Config, cpu string, netNow NetBytes, rxSpeed, t
 		CPUInfo:      firstNonEmpty(b.CPUInfo, fallbackArch()),
 		CPUCores:     intString(b.CPUCores),
 		GPUInfo:      b.GPUInfo,
+		SensorsInfo:  b.SensorsInfo,
 		Processes:    intString(b.Processes),
 		TCPConn:      intString(b.TCPConn),
 		UDPConn:      intString(b.UDPConn),

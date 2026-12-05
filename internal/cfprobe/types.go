@@ -107,6 +107,32 @@ type ProbeSnapshot struct {
 	Node4 ProbeResult
 }
 
+type SensorTemp struct {
+	ID    string  `json:"id"`
+	Name  string  `json:"name"`
+	Value float64 `json:"value"`
+}
+
+type SensorFan struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	RPM  int    `json:"rpm"`
+	PWM  *int   `json:"pwm,omitempty"`
+}
+
+type SensorPower struct {
+	ID    string  `json:"id"`
+	Name  string  `json:"name"`
+	Watts float64 `json:"watts"`
+}
+
+type SensorsInfo struct {
+	CPUTemp *float64      `json:"cpu_temp,omitempty"`
+	Temps   []SensorTemp  `json:"temps,omitempty"`
+	Fans    []SensorFan   `json:"fans,omitempty"`
+	Power   []SensorPower `json:"power,omitempty"`
+}
+
 type Metrics struct {
 	CPU          string
 	RAMTotal     string
@@ -130,6 +156,7 @@ type Metrics struct {
 	CPUInfo      string
 	CPUCores     string
 	GPUInfo      any
+	SensorsInfo  *SensorsInfo
 	Processes    string
 	TCPConn      string
 	UDPConn      string
@@ -169,6 +196,7 @@ type BasicStats struct {
 	CPUInfo     string
 	CPUCores    int
 	GPUInfo     any
+	SensorsInfo *SensorsInfo
 	Processes   int
 	TCPConn     int
 	UDPConn     int

@@ -82,6 +82,7 @@ func collectBasicStats() BasicStats {
 		CPUInfo:     linuxCPUInfo(),
 		CPUCores:    runtime.NumCPU(),
 		GPUInfo:     detectGPUInfo(),
+		SensorsInfo: readSensorsInfo(),
 		Processes:   linuxProcessCount(),
 		TCPConn:     linuxConnCount("tcp") + linuxConnCount("tcp6"),
 		UDPConn:     linuxConnCount("udp") + linuxConnCount("udp6"),
