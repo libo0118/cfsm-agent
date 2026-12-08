@@ -15,7 +15,7 @@ import (
 
 const (
 	wssProtocolRetryDelay = 120 * time.Second
-	wssNetworkMinRetry    = 60 * time.Second
+	wssNetworkMinRetry    = 5 * time.Second
 	wssNetworkMaxRetry    = 5 * time.Minute
 	wssHandshakeTimeout   = 10 * time.Second
 	wssHelloTimeout       = 10 * time.Second

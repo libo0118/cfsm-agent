@@ -944,11 +944,11 @@ func TestReportTransportWSSConfigThrottlesToOneMinute(t *testing.T) {
 	}
 }
 
-func TestNextWSSBackoffStartsAtSixtySeconds(t *testing.T) {
-	if got := nextWSSBackoff(0); got != 60*time.Second {
-		t.Fatalf("nextWSSBackoff(0) = %s, want 60s", got)
+func TestNextWSSBackoffStartsAtFiveSeconds(t *testing.T) {
+	if got := nextWSSBackoff(0); got != 5*time.Second {
+		t.Fatalf("nextWSSBackoff(0) = %s, want 5s", got)
 	}
-	if got := nextWSSBackoff(60 * time.Second); got != 120*time.Second {
-		t.Fatalf("nextWSSBackoff(60s) = %s, want 120s", got)
+	if got := nextWSSBackoff(5 * time.Second); got != 10*time.Second {
+		t.Fatalf("nextWSSBackoff(5s) = %s, want 10s", got)
 	}
 }
