@@ -159,6 +159,7 @@ func collectBasicStats() BasicStats {
 		CPUInfo:     windowsCPUInfo(),
 		CPUCores:    runtime.NumCPU(),
 		GPUInfo:     windowsGPUInfo(),
+		SensorsInfo: readSensorsInfo(),
 		Processes:   windowsProcessCount(),
 		TCPConn:     windowsConnCount("TCP"),
 		UDPConn:     windowsConnCount("UDP"),
