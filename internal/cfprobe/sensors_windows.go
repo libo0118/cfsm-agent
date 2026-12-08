@@ -569,9 +569,13 @@ func (s *windowsITEState) sample() []SensorFan {
 				Name: fmt.Sprintf("Fan %d", idx),
 				RPM:  rpm,
 			}
-			if duty, ok := s.readECByte(pwmDutyReg[i]); ok {
-				pct := decodeITEPWMPct(duty)
-				sf.PWM = &pct
+			if ctrlReg := itePWMCtrlReg(s.chipID, i); ctrlReg != 0 {
+				if ctrl, ok := s.readECByte(ctrlReg); ok && isITEManualPWMMode(ctrl) {
+					if duty, ok := s.readECByte(pwmDutyReg[i]); ok {
+						pct := decodeITEPWMPct(duty)
+						sf.PWM = &pct
+					}
+				}
 			}
 			fans = append(fans, sf)
 		}

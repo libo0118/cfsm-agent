@@ -80,10 +80,13 @@ func TestReadSensorsInfoFromGODYLayout(t *testing.T) {
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "name"), "it8613\n")
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "fan2_input"), "1804\n")
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "pwm2"), "29\n")
+	writeSensorFile(t, filepath.Join(root, "hwmon8", "pwm2_enable"), "2\n")
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "fan3_input"), "1360\n")
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "pwm3"), "100\n")
+	writeSensorFile(t, filepath.Join(root, "hwmon8", "pwm3_enable"), "2\n")
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "fan4_input"), "1800\n")
 	writeSensorFile(t, filepath.Join(root, "hwmon8", "pwm4"), "29\n")
+	writeSensorFile(t, filepath.Join(root, "hwmon8", "pwm4_enable"), "1\n")
 
 	info := readSensorsInfoFrom(root)
 	if info == nil {
@@ -117,11 +120,14 @@ func TestReadSensorsInfoFromGODYLayout(t *testing.T) {
 	if len(info.Fans) != 4 {
 		t.Fatalf("len(Fans) = %d (%+v), want 4", len(info.Fans), info.Fans)
 	}
-	if info.Fans[0].ID != "fan2" || info.Fans[0].RPM != 1804 || info.Fans[0].PWM == nil || *info.Fans[0].PWM != 11 {
-		t.Fatalf("Fans[0] = %+v, want fan2 1804/11%%", info.Fans[0])
+	if info.Fans[0].ID != "fan2" || info.Fans[0].RPM != 1804 || info.Fans[0].PWM != nil {
+		t.Fatalf("Fans[0] = %+v, want fan2 1804 with nil PWM in auto mode", info.Fans[0])
 	}
-	if info.Fans[1].ID != "fan3" || info.Fans[1].RPM != 1360 || info.Fans[1].PWM == nil || *info.Fans[1].PWM != 39 {
-		t.Fatalf("Fans[1] = %+v, want fan3 1360/39%%", info.Fans[1])
+	if info.Fans[1].ID != "fan3" || info.Fans[1].RPM != 1360 || info.Fans[1].PWM != nil {
+		t.Fatalf("Fans[1] = %+v, want fan3 1360 with nil PWM in auto mode", info.Fans[1])
+	}
+	if info.Fans[2].ID != "fan4" || info.Fans[2].RPM != 1800 || info.Fans[2].PWM == nil || *info.Fans[2].PWM != 11 {
+		t.Fatalf("Fans[2] = %+v, want fan4 1800/11%% in manual mode", info.Fans[2])
 	}
 	if info.Fans[3].ID != "dgpu_fan" || info.Fans[3].RPM != 0 {
 		t.Fatalf("Fans[3] = %+v, want dgpu_fan 0", info.Fans[3])

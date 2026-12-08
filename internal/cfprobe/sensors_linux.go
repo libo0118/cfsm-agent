@@ -68,6 +68,17 @@ func isSuperIOHwmon(name string) bool {
 		strings.HasPrefix(name, "f718")
 }
 
+// isStaticITEAutoPWM reports whether an it86xx/it87xx channel is under BIOS automatic
+// SmartGuardian control (pwmN_enable >= 2), where sysfs pwmN reflects only the static
+// auto_start baseline rather than live PWM output.
+func isStaticITEAutoPWM(hwmonName, dir string, idx int) bool {
+	if !strings.HasPrefix(hwmonName, "it86") && !strings.HasPrefix(hwmonName, "it87") {
+		return false
+	}
+	enable, ok := readSysInt(filepath.Join(dir, fmt.Sprintf("pwm%d_enable", idx)))
+	return ok && enable >= 2
+}
+
 func isWirelessHwmon(name string) bool {
 	return strings.HasPrefix(name, "mt79") ||
 		strings.HasPrefix(name, "iwlwifi") ||
@@ -292,9 +303,11 @@ func readSensorsInfoFrom(hwmonRoot string) *SensorsInfo {
 					Name: fmt.Sprintf("Fan %d", idx),
 					RPM:  int(rpm),
 				}
-				if pwmRaw, ok := readSysInt(filepath.Join(dir, fmt.Sprintf("pwm%d", idx))); ok && pwmRaw >= 0 && pwmRaw <= 255 {
-					pct := int(math.Round(float64(pwmRaw) * 100.0 / 255.0))
-					sf.PWM = &pct
+				if !isStaticITEAutoPWM(name, dir, idx) {
+					if pwmRaw, ok := readSysInt(filepath.Join(dir, fmt.Sprintf("pwm%d", idx))); ok && pwmRaw >= 0 && pwmRaw <= 255 {
+						pct := int(math.Round(float64(pwmRaw) * 100.0 / 255.0))
+						sf.PWM = &pct
+					}
 				}
 				found = append(found, fanEntry{idx: idx, fan: sf})
 			}

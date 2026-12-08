@@ -77,6 +77,27 @@ func decodeITEPWMPct(duty byte) int {
 	return int(math.Round(float64(duty) * 100.0 / 255.0))
 }
 
+// itePWMCtrlReg returns the ITE SuperIO PWM control register (bit 7 = automatic SmartGuardian mode)
+// matching Linux it87.c IT87_REG_PWM / IT87_REG_PWM_8665 for channels 0..4.
+func itePWMCtrlReg(chipID uint16, ch int) byte {
+	if ch < 0 || ch >= 5 {
+		return 0
+	}
+	if chipID == 0x8665 {
+		regs := [5]byte{0x15, 0x16, 0x17, 0x1E, 0x1F}
+		return regs[ch]
+	}
+	regs := [5]byte{0x15, 0x16, 0x17, 0x7F, 0xA7}
+	return regs[ch]
+}
+
+// isITEManualPWMMode reports whether an ITE PWM control register is in software manual mode
+// (bit 7 clear). In BIOS SmartGuardian automatic mode (bit 7 set), the duty register stores
+// only the static start PWM rather than live instantaneous duty.
+func isITEManualPWMMode(ctrl byte) bool {
+	return ctrl&0x80 == 0
+}
+
 func isSupportedITEChipID(id uint16) bool {
 	switch id {
 	case 0x8603, 0x8606, 0x8607, 0x8613, 0x8620, 0x8622, 0x8625, 0x8628,

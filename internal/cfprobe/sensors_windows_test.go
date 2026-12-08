@@ -71,6 +71,18 @@ func TestDecodeITE16BitFanRPMAndPWM(t *testing.T) {
 	if !isSupportedITEChipID(0x8613) {
 		t.Fatal("0x8613 (IT8613E) must be supported")
 	}
+	if got := itePWMCtrlReg(0x8613, 1); got != 0x16 {
+		t.Fatalf("itePWMCtrlReg(0x8613, 1) = 0x%X, want 0x16", got)
+	}
+	if got := itePWMCtrlReg(0x8665, 3); got != 0x1E {
+		t.Fatalf("itePWMCtrlReg(0x8665, 3) = 0x%X, want 0x1E", got)
+	}
+	if got := itePWMCtrlReg(0x8613, 5); got != 0 {
+		t.Fatalf("itePWMCtrlReg(out of range) = 0x%X, want 0", got)
+	}
+	if !isITEManualPWMMode(0x00) || isITEManualPWMMode(0x82) {
+		t.Fatal("isITEManualPWMMode should be true only when bit 7 is clear")
+	}
 }
 
 func TestParseStorageTempDescriptor(t *testing.T) {
